@@ -21,6 +21,7 @@ type Bookmark struct {
 	Unread                bool
 	Shared                bool
 	IsArchived            bool
+	IsFavorite            bool
 	DateAdded             time.Time
 	DateModified          time.Time
 	TagNames              []string
@@ -221,7 +222,7 @@ func (r *Repository) GetByID(ctx context.Context, ownerID, id int64) (Bookmark, 
 }
 
 const bookmarkSelectColumns = `id, owner_id, url, url_normalized, title, description, notes, unread, shared,
-	is_archived, date_added, date_modified, web_archive_snapshot_url, favicon_file, preview_image_file`
+	is_archived, is_favorite, date_added, date_modified, web_archive_snapshot_url, favicon_file, preview_image_file`
 
 type bookmarkScanner interface {
 	Scan(dest ...any) error
@@ -229,7 +230,7 @@ type bookmarkScanner interface {
 
 func scanBookmark(row bookmarkScanner, b *Bookmark) error {
 	return row.Scan(&b.ID, &b.OwnerID, &b.URL, &b.URLNormalized, &b.Title, &b.Description,
-		&b.Notes, &b.Unread, &b.Shared, &b.IsArchived, &b.DateAdded, &b.DateModified,
+		&b.Notes, &b.Unread, &b.Shared, &b.IsArchived, &b.IsFavorite, &b.DateAdded, &b.DateModified,
 		&b.WebArchiveSnapshotURL, &b.FaviconFile, &b.PreviewImageFile)
 }
 

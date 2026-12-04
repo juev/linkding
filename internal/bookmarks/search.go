@@ -15,6 +15,7 @@ import (
 )
 
 type ListOptions struct {
+	FavoritesOnly bool
 	Archived      bool
 	Query         string
 	Sort          string
@@ -455,6 +456,8 @@ func (r *Repository) buildListFilter(ctx context.Context, profileID int64, owner
 			ownerPolicy += " AND op.enable_public_sharing = " + f.bind(true)
 		}
 		conditions = append(conditions, ownerPolicy+")")
+	} else if opts.FavoritesOnly && ownerID != nil {
+		conditions = append(conditions, "b.is_favorite = "+f.bind(true))
 	} else {
 		conditions = append(conditions, "b.is_archived = "+f.bind(opts.Archived))
 	}

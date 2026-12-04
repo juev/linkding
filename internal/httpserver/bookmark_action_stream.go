@@ -14,14 +14,7 @@ import (
 	"golang.org/x/net/html"
 )
 
-func serveBookmarkActionStream(w http.ResponseWriter, r *http.Request, cfg config.Config, db *sql.DB, users *auth.Repository, repo *bookmarks.Repository, archived, shared bool) {
-	listPath := cfg.URLPrefix() + "bookmarks"
-	if archived {
-		listPath += "/archived"
-	}
-	if shared {
-		listPath += "/shared"
-	}
+func serveBookmarkActionStream(w http.ResponseWriter, r *http.Request, listPath string, cfg config.Config, db *sql.DB, users *auth.Repository, repo *bookmarks.Repository) {
 	listRequest := r.Clone(r.Context())
 	listRequest.Method = http.MethodGet
 	listURL := *r.URL

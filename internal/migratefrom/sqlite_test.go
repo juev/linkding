@@ -58,8 +58,9 @@ func TestInspectSQLiteRequiresPinnedMigrationAndCountsData(t *testing.T) {
 	if err := os.WriteFile(filepath.Join(sourceDir, "assets", "sample.txt"), []byte("original asset"), 0o600); err != nil {
 		t.Fatal(err)
 	}
-	// Recreate the pinned Python index before removing Go migration metadata.
+	// Restore the Python schema before removing Go migration metadata.
 	for _, statement := range []string{
+		`ALTER TABLE bookmarks_bookmark DROP COLUMN is_favorite`,
 		`DROP INDEX bm_norm_owner_idx`,
 		`CREATE INDEX bookmarks_bookmark_url_normalized_8b3c53e4 ON bookmarks_bookmark(url_normalized)`,
 	} {
@@ -86,6 +87,10 @@ func TestInspectSQLiteRequiresPinnedMigrationAndCountsData(t *testing.T) {
 		t.Fatal(err)
 	}
 	defer copyDB.Close()
+	var favorite bool
+	if err := copyDB.QueryRowContext(ctx, `SELECT is_favorite FROM bookmarks_bookmark WHERE owner_id=?`, user.ID).Scan(&favorite); err != nil || favorite {
+		t.Fatalf("migrated bookmark favorite=%t err=%v", favorite, err)
+	}
 	var migratedIndex int
 	if err := copyDB.QueryRowContext(ctx, `SELECT count(*) FROM sqlite_master WHERE type='index' AND name='bm_norm_owner_idx'`).Scan(&migratedIndex); err != nil || migratedIndex != 1 {
 		t.Fatalf("migrated URL index count=%d err=%v", migratedIndex, err)

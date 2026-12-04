@@ -65,6 +65,9 @@ func renderBookmarkDetails(r *http.Request, cfg config.Config, db *sql.DB, repo 
 	if err != nil {
 		return "", err
 	}
+	if strings.HasSuffix(r.URL.Path, "/favorites") && (ownerID != user.ID || !item.IsFavorite) {
+		return executeBookmarkDetails(fragment)
+	}
 	fragment.ID = id
 	fragment.Title = item.Title
 	fragment.URL = item.URL

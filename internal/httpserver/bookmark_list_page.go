@@ -51,7 +51,7 @@ type bookmarkListItem struct {
 	URL, Title, Description, Notes, Owner, Date, SnapshotURL, DetailsURL, EditURL, FaviconURL, PreviewURL, CSS string
 	NotesHTML                                                                                                  template.HTML
 	Tags                                                                                                       []listTag
-	Editable, Archived, Unread, Shared, ShowNotes, ShowMarkRead, ShowUnshare                                   bool
+	Editable, Archived, Favorite, Unread, Shared, ShowNotes, ShowMarkRead, ShowUnshare                         bool
 }
 type bookmarkListPage struct {
 	Prefix, CSRFToken, Theme, CustomCSSHash, PageTitle, Heading, Action, ReturnURL, Query, Sort, SharedFilter, UnreadFilter, LinkTarget, DescriptionDisplay, SearchMode, QueryError, PreviousURL, NextURL                                    string
@@ -69,6 +69,7 @@ type bookmarkListPage struct {
 	SearchHidden, PreferenceHidden                                                                                                                                                                                                           []listHiddenField
 	Global                                                                                                                                                                                                                                   settings.Global
 	HasSnapshots                                                                                                                                                                                                                             bool
+	DisableBulk                                                                                                                                                                                                                              bool
 	Details                                                                                                                                                                                                                                  template.HTML
 	ToastHTML                                                                                                                                                                                                                                template.HTML
 }
@@ -80,6 +81,7 @@ func serveBookmarkList(w http.ResponseWriter, r *http.Request, path string, cfg 
 	}
 	shared := strings.HasSuffix(path, "/shared")
 	archived := strings.HasSuffix(path, "/archived")
+	favorites := strings.HasSuffix(path, "/favorites")
 	var user auth.User
 	if cookie, err := r.Cookie(auth.SessionCookieName); err == nil {
 		user, _ = users.AuthenticateSession(r.Context(), cookie.Value)
@@ -144,6 +146,7 @@ func serveBookmarkList(w http.ResponseWriter, r *http.Request, path string, cfg 
 		page = 1_000_000
 	}
 	opts := bookmarks.ListOptionsFromValues(values, archived, limit, (page-1)*limit)
+	opts.FavoritesOnly = favorites
 	var items []bookmarks.Bookmark
 	var total int64
 	if shared {
@@ -193,6 +196,7 @@ func serveBookmarkList(w http.ResponseWriter, r *http.Request, path string, cfg 
 	data.PageTitle = "Bookmarks - Linkding"
 	data.Heading = "Bookmarks"
 	data.Action = path + "/action"
+	data.DisableBulk = shared || favorites
 	if shared {
 		data.PageTitle = "Shared bookmarks - Linkding"
 		data.Heading = "Shared bookmarks"
@@ -201,6 +205,10 @@ func serveBookmarkList(w http.ResponseWriter, r *http.Request, path string, cfg 
 		data.PageTitle = "Archived bookmarks - Linkding"
 		data.Heading = "Archived bookmarks"
 		data.SearchMode = "archived"
+	} else if favorites {
+		data.PageTitle = "Favorites - Linkding"
+		data.Heading = "Favorites"
+		data.SearchMode = "favorites"
 	}
 	data.ReturnURL = path
 	if encoded := orderedListQuery(r.URL.RawQuery, "", "", "details"); encoded != "" {
@@ -251,6 +259,7 @@ func serveBookmarkList(w http.ResponseWriter, r *http.Request, path string, cfg 
 	}
 	for _, item := range items {
 		entry := bookmarkListItem{ID: item.ID, URL: item.URL, Title: item.Title, Description: item.Description, Notes: item.Notes, NotesHTML: markdown.Render(item.Notes), Editable: user.ID != 0 && user.ID == item.OwnerID, Archived: item.IsArchived, Unread: item.Unread, Shared: item.Shared, ShowMarkRead: user.ID == item.OwnerID && item.Unread, ShowUnshare: user.ID == item.OwnerID && item.Shared && data.EnableSharing, ShowNotes: item.Notes != "" && !data.ShowNotes}
+		entry.Favorite = entry.Editable && item.IsFavorite
 		if entry.Title == "" {
 			entry.Title = item.URL
 		}
