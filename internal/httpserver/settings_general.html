@@ -30,7 +30,7 @@
           <li class="menu-item"><a href="{{.Prefix}}bookmarks" class="menu-link">Active</a></li>
           <li class="menu-item"><a href="{{.Prefix}}bookmarks/archived" class="menu-link">Archived</a></li>
           {{if .EnableSharing}}<li class="menu-item"><a href="{{.Prefix}}bookmarks/shared" class="menu-link">Shared</a></li>{{end}}
-          <li class="menu-item"><a href="{{.Prefix}}bookmarks?unread=yes" class="menu-link">Unread</a></li>
+          <li class="menu-item"><a href="{{.Prefix}}bookmarks/favorites" class="menu-link">Favorites</a></li><li class="menu-item"><a href="{{.Prefix}}bookmarks?unread=yes" class="menu-link">Unread</a></li>
           <li class="menu-item"><a href="{{.Prefix}}bookmarks?q=!untagged" class="menu-link">Untagged</a></li>
         </ul></ld-dropdown>
         <ld-dropdown class="dropdown"><button class="btn btn-link dropdown-toggle" tabindex="0">Settings</button><ul class="menu" role="list" tabindex="-1">
@@ -44,7 +44,7 @@
         <ld-dropdown class="dropdown dropdown-right"><button class="btn btn-link dropdown-toggle" aria-label="Navigation menu" tabindex="0"><svg width="24" height="24"><use href="{{.Prefix}}static/icons.svg?v={{assetVersion}}#menu"></use></svg></button><ul class="menu" role="list" tabindex="-1">
           <li class="menu-item"><a href="{{.Prefix}}bookmarks" class="menu-link">Bookmarks</a></li><li class="menu-item"><a href="{{.Prefix}}bookmarks/archived" class="menu-link">Archived bookmarks</a></li>
           {{if .EnableSharing}}<li class="menu-item"><a href="{{.Prefix}}bookmarks/shared" class="menu-link">Shared bookmarks</a></li>{{end}}
-          <li class="menu-item"><a href="{{.Prefix}}bookmarks?unread=yes" class="menu-link">Unread</a></li><li class="menu-item"><a href="{{.Prefix}}bookmarks?q=!untagged" class="menu-link">Untagged</a></li><div class="divider"></div>
+          <li class="menu-item"><a href="{{.Prefix}}bookmarks/favorites" class="menu-link">Favorites</a></li><li class="menu-item"><a href="{{.Prefix}}bookmarks?unread=yes" class="menu-link">Unread</a></li><li class="menu-item"><a href="{{.Prefix}}bookmarks?q=!untagged" class="menu-link">Untagged</a></li><div class="divider"></div>
           <li class="menu-item"><a href="{{.Prefix}}settings/general" class="menu-link">Settings</a></li><li class="menu-item"><a href="{{.Prefix}}settings/integrations" class="menu-link">Integrations</a></li>{{if .IsSuperuser}}<li class="menu-item"><a href="{{.Prefix}}admin/" class="menu-link" data-turbo="false">Admin</a></li>{{end}}<div class="divider"></div>
           <li class="menu-item"><form class="d-inline" action="{{.Prefix}}logout/" method="post" data-turbo="false"><input type="hidden" name="csrfmiddlewaretoken" value="{{.CSRFToken}}"><button type="submit" class="btn btn-link menu-link">Logout</button></form></li>
         </ul></ld-dropdown>

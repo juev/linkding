@@ -19,6 +19,7 @@ The [CPU and memory comparison](docs/performance/2026-09-26-resource-comparison.
 ## Features
 
 - Organize bookmarks with tags, search, and bundles.
+- Add or remove favorites directly from bookmark rows. Open **Bookmarks → Favorites** to search your shortlist, including archived bookmarks.
 - Edit bookmarks in bulk, write Markdown notes, and use read-it-later lists.
 - Share bookmarks with other users or guests.
 - Fetch titles, descriptions, icons, and previews automatically.

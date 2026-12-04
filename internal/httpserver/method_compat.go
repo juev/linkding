@@ -31,7 +31,7 @@ func uiReadMethodCompatibility(next http.Handler, prefix string) http.Handler {
 
 func uiOptionsRendersPage(path string) bool {
 	switch path {
-	case "bookmarks", "bookmarks/archived", "bookmarks/shared", "bookmarks/close",
+	case "bookmarks", "bookmarks/archived", "bookmarks/shared", "bookmarks/favorites", "bookmarks/close",
 		"bundles", "bundles/new", "bundles/preview", "tags", "tags/new", "tags/merge",
 		"settings", "settings/general", "settings/integrations", "admin/", "admin/tasks/", "health":
 		return true

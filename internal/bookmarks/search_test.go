@@ -174,6 +174,20 @@ func TestListFilteredSearchGrammarAndFilters(t *testing.T) {
 				t.Fatal(err)
 			}
 			assertTitles(ListOptions{Query: "#äPFEL"}, "Unicode tag")
+
+			favorite, _, err := repo.CreateOrUpdateData(ctx, user.ID, CreateInput{
+				URL: "https://example.com/shortlist", Title: "Shortlist", IsArchived: true,
+			})
+			if err != nil {
+				t.Fatal(err)
+			}
+			assertTitles(ListOptions{FavoritesOnly: true})
+			if err := repo.SetFavorite(ctx, user.ID, favorite.ID, true); err != nil {
+				t.Fatal(err)
+			}
+			assertTitles(ListOptions{FavoritesOnly: true}, "Shortlist")
+			assertTitles(ListOptions{Query: "Shortlist"})
+			assertTitles(ListOptions{Archived: true, Query: "Shortlist"}, "Shortlist")
 		})
 	}
 }

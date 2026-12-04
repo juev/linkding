@@ -88,6 +88,7 @@ func TestMigrateImportedSkipsExistingUpstreamSchema(t *testing.T) {
 	}
 	// The source fixture must have the pinned Python index, not the Go upgrade.
 	for _, statement := range []string{
+		`ALTER TABLE bookmarks_bookmark DROP COLUMN is_favorite`,
 		`DROP INDEX bm_norm_owner_idx`,
 		`CREATE INDEX bookmarks_bookmark_url_normalized_8b3c53e4 ON bookmarks_bookmark(url_normalized)`,
 	} {

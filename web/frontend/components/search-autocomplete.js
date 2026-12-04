@@ -171,7 +171,7 @@ export class SearchAutocomplete extends TurboLitElement {
     // Bookmark suggestions
     let bookmarks = [];
 
-    if (this.inputValue && this.inputValue.length >= 3) {
+    if (this.mode !== "favorites" && this.inputValue && this.inputValue.length >= 3) {
       const path = this.mode ? `/${this.mode}` : "";
       const suggestionSearch = {
         user: this.user,

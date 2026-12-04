@@ -67,15 +67,11 @@ func New(db *sql.DB, cfg config.Config, staticDir string) http.Handler {
 		BackgroundDisabled: cfg.DisableBackgroundTasks, SnapshotsEnabled: cfg.EnableSnapshots,
 	})
 	bookmarkFormRoot := prefix + "bookmarks/"
-	for _, listPath := range []string{prefix + "bookmarks", prefix + "bookmarks/archived", prefix + "bookmarks/shared"} {
-		path := listPath
+	for _, path := range []string{prefix + "bookmarks", prefix + "bookmarks/archived", prefix + "bookmarks/shared", prefix + "bookmarks/favorites"} {
 		mux.HandleFunc(path, func(w http.ResponseWriter, r *http.Request) {
 			serveBookmarkList(w, r, path, cfg, db, authRepo, bookmarkRepo)
 		})
-	}
-	for _, actionPath := range []string{prefix + "bookmarks/action", prefix + "bookmarks/archived/action", prefix + "bookmarks/shared/action"} {
-		path := actionPath
-		mux.HandleFunc(path, func(w http.ResponseWriter, r *http.Request) {
+		mux.HandleFunc(path+"/action", func(w http.ResponseWriter, r *http.Request) {
 			serveBookmarkAction(w, r, path, cfg, db, authRepo, bookmarkRepo)
 		})
 	}

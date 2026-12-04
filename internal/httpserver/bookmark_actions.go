@@ -16,7 +16,8 @@ import (
 	"github.com/juev/linkding/internal/jobs"
 )
 
-func serveBookmarkAction(w http.ResponseWriter, r *http.Request, path string, cfg config.Config, db *sql.DB, users *auth.Repository, repo *bookmarks.Repository) {
+func serveBookmarkAction(w http.ResponseWriter, r *http.Request, listPath string, cfg config.Config, db *sql.DB, users *auth.Repository, repo *bookmarks.Repository) {
+	path := listPath + "/action"
 	if r.URL.Path != path {
 		writeNotFound(w, r)
 		return
@@ -25,17 +26,25 @@ func serveBookmarkAction(w http.ResponseWriter, r *http.Request, path string, cf
 	if !ok {
 		return
 	}
-	shared := strings.Contains(path, "/shared/")
-	archived := strings.Contains(path, "/archived/")
+	shared := strings.HasSuffix(listPath, "/shared")
+	archived := strings.HasSuffix(listPath, "/archived")
+	favorites := strings.HasSuffix(listPath, "/favorites")
+	redirect := func() {
+		destination := listPath
+		if r.URL.RawQuery != "" {
+			destination += "?" + r.URL.RawQuery
+		}
+		writeRedirect(w, r, destination)
+	}
 	respond := func() {
 		if strings.Contains(r.Header.Get("Accept"), "text/vnd.turbo-stream.html") {
-			serveBookmarkActionStream(w, r, cfg, db, users, repo, archived, shared)
+			serveBookmarkActionStream(w, r, listPath, cfg, db, users, repo)
 			return
 		}
-		redirectBookmarkAction(w, r, cfg, archived, shared)
+		redirect()
 	}
 	if r.Method != http.MethodPost {
-		redirectBookmarkAction(w, r, cfg, archived, shared)
+		redirect()
 		return
 	}
 	var parseErr error
@@ -126,9 +135,29 @@ func serveBookmarkAction(w http.ResponseWriter, r *http.Request, path string, cf
 		respond()
 		return
 	}
-	if _, bulk := r.PostForm["bulk_execute"]; bulk && shared {
+	if _, bulk := r.PostForm["bulk_execute"]; bulk && (shared || favorites) {
 		http.Error(w, "View does not support bulk actions", 400)
 		return
+	}
+	for _, action := range []string{"favorite", "unfavorite"} {
+		if raw := r.PostForm.Get(action); raw != "" {
+			id, err := strconv.ParseInt(raw, 10, 64)
+			if err != nil || id <= 0 {
+				writeNotFound(w, r)
+				return
+			}
+			err = repo.SetFavorite(r.Context(), user.ID, id, action == "favorite")
+			if errors.Is(err, sql.ErrNoRows) {
+				writeNotFound(w, r)
+				return
+			}
+			if err != nil {
+				http.Error(w, "Server error", 500)
+				return
+			}
+			respond()
+			return
+		}
 	}
 	for _, action := range []string{"archive", "unarchive", "remove", "mark_as_read", "unshare", "create_html_snapshot"} {
 		if raw := r.PostForm.Get(action); raw != "" {
@@ -282,18 +311,4 @@ func serveBookmarkAction(w http.ResponseWriter, r *http.Request, path string, cf
 		}
 	}
 	respond()
-}
-
-func redirectBookmarkAction(w http.ResponseWriter, r *http.Request, cfg config.Config, archived, shared bool) {
-	destination := cfg.URLPrefix() + "bookmarks"
-	if archived {
-		destination += "/archived"
-	}
-	if shared {
-		destination += "/shared"
-	}
-	if r.URL.RawQuery != "" {
-		destination += "?" + r.URL.RawQuery
-	}
-	writeRedirect(w, r, destination)
 }
